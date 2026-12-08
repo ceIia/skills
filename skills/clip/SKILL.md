@@ -1,8 +1,9 @@
 ---
 name: clip
-description: The single entry point for any product video or visual an agent makes for the owner. Use it whenever they ask for a demo video, a Slack or team clip, a walkthrough or a loom, or its script, a raw recording "so I can check", a before/after review page, image cards or a storyboard instead of a video, screenshots or a visual to show something, a keynote or demo-day film, a team or leadership demo, a showcase or launch film ("10/10", "go wild"), a dev-facing video, a live deck for a talk, a polish round on an existing clip ("this transition is choppy"), a closing bento, or "our usual playbook" / "like we usually do", even if they only say "a lil video" or "1/5". It rates the ask on the owner's tier scale, then runs that tier's recipe: model, length, review depth, what is forbidden, which skills to load.
+description: >-
+  The single entry point for any product video or visual an agent makes for the owner. Use it whenever they ask for a demo video, a Slack or team clip, a walkthrough or a loom, or its script, a raw recording "so I can check", a before/after review page, image cards or a storyboard instead of a video, screenshots or a visual to show something, a keynote or demo-day film, a team or leadership demo, a showcase or launch film ("10/10", "go wild"), a dev-facing video, a live deck for a talk, a polish round on an existing clip ("this transition is choppy"), a closing bento, or "our usual playbook" / "like we usually do", even if they only say "a lil video" or "1/5". It rates the ask on the owner's tier scale, then runs that tier's recipe: model, length, review depth, what is forbidden, which skills to load.
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # clip

@@ -4,6 +4,12 @@ What changed in each version of these skills. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-08
+
+### Fixed
+
+- clip: `npx skills` skipped it because its description wasn't valid YAML.
+
 ## [0.1.0] - 2026-12-08
 
 First public version.

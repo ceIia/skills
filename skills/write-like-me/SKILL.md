@@ -10,7 +10,7 @@ description: >-
   style", "my tone of voice", "a skill that makes it sound like me", "update my voice
   skill", or /write-like-me.
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # write-like-me
