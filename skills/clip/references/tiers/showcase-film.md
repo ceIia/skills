@@ -16,7 +16,7 @@ Done at least an hour before the demo, so the owner can record or rehearse. Keep
 2. **Structure.** The default, unless the profile gives another: what shipped; the small fixes and improvements as a real section (not 10 seconds); an in-progress status; coming soon (a creative teaser); a closing bento. Show activity and volume: "I like showing off that we've done a million things". Never an empty "today" or an empty column: fill it with real merges or drop it.
 3. **Decision page.** One card per item, five choices each: main shot / short shot / bento tile / voice-over only / leave out. Preselect your pick, add a "copy my choices" button, open it in the owner's browser. Ask length, VO, framing and how to treat teammates' work in the same pass, one question at a time if asked in chat. Validate three key frames of the look before production.
 4. **WORLD.md**, the contract every parallel builder reads first:
-   - ground, palette, type, official logos (from the profile; showcase films use a dark ground and bigger type);
+   - ground, palette, type, official logos, from the profile and the taste log. Brand colours are accents, not the ground. The brand's own typeface stays on its marks unless the profile makes it the film's type;
    - a shared cut point, for example every part starts and ends on the same bare line for 10 frames, so the assembly can dissolve on identical frames;
    - rules: no title cards, chapters, HUD or corner logo; on-screen copy in the owner's voice (their voice skill); streamed text; one focal point; the forbidden list below; fictitious names only;
    - delivery: own folder, mp4 + contact sheet + 3 key frames, a 6-line report with the made-up list;
@@ -42,7 +42,7 @@ Done at least an hour before the demo, so the owner can record or rehearse. Keep
 
 ## Look rules
 
-- One world, one thread. Bigger type, darker grounds. Not show-offy: "we're not releasing the next iPhone". No fake emotion ("one heartbreaking moment, it could be cringe").
+- One world, one thread. Not show-offy: "we're not releasing the next iPhone". No fake emotion ("one heartbreaking moment, it could be cringe").
 - No AI-video clichés (departure boards, split-flap counters, video-game intros).
 - Projected text: at least 24 px on the 1920 canvas, 26–28 px if it will be shown in a room. Windows around 1700 px wide.
 - Never cut a second sentence to make type bigger: resize the layout, keep the information.

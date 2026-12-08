@@ -4,6 +4,18 @@ What changed in each version of these skills. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-08
+
+### Changed
+
+- clip: showcase films no longer default to a dark ground and bigger type. Ground and type come from the profile and the taste log, brand colours are accents, and the brand's font stays on its marks.
+- clip: the stage kit's dark ground is a neutral black instead of indigo.
+- clip: 10/10 openers go to the owner rendered and finished, with generated art rather than art drawn in code.
+
+### Added
+
+- clip: when a tool the result needs is blocked, the agent asks the owner instead of switching to a weaker plan.
+
 ## [0.1.1] - 2026-12-08
 
 ### Fixed

@@ -25,7 +25,7 @@ Fable for the look, Opus (main session) for the mechanics and the review. Load s
 
 ## Readability
 
-At projector size: at least 24 px on the 1920 canvas, 26–28 px for a room. Check font-specific glitches at large sizes (a Futura apostrophe gap needed `-0.085em`). Unreadable type is the main failure of projected decks.
+At projector size: at least 24 px on the 1920 canvas, 26–28 px for a room. Check font-specific glitches at large sizes (one display font's apostrophe gap needed `-0.085em`). Unreadable type is the main failure of projected decks.
 
 ## Talk coaching to bake in
 

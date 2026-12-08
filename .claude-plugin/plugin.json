@@ -1,7 +1,7 @@
 {
   "name": "celia-skills",
   "displayName": "Célia's skills",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "clip (product videos at the right effort), prompter (script to teleprompter, video optional), write-like-me (build your own voice skill).",
   "author": {
     "name": "Célia Bourial",

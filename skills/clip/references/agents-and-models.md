@@ -97,5 +97,6 @@ One read-only agent (Fable or Opus), one output file. It reads the clip's beats 
 - Judge progress by files on disk (modification times, renders), not by the agent's last message or a state file.
 - Text an agent writes after its hand-back call is lost. The report is the hand-back.
 - To stop delegated work, stop the parent before its children, then verify with `pgrep` and file times. A parent once relaunched its children after they were stopped.
+- **When a tool the result needs is blocked** (a permission classifier, a refused call, a missing login): stop and tell the owner what was blocked, what it costs the result and how they can unblock it, then retry on their go. Re-test a block yourself before treating it as final for the whole job; a builder's refusal is not the main session's. Never route around it, and never quietly switch to a weaker plan to avoid it.
 - When a limit stops a builder mid-task: check what it changed, back up the approved version, and ask the owner: wait for the reset (offer to schedule the resume), or the main session makes small bounded edits itself and says which were its own. Never switch the creative work to another model because Fable is out.
 - Dictated messages from the owner can arrive two or three times. Read the last one.

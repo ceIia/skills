@@ -4,7 +4,8 @@ stageshow is the base for every produced tier. motionmaxxing and onetake are for
 
 | Topic | Other skill says | This skill says |
 |---|---|---|
-| Ground colour | brand capture picks a brand tint for the ground; the deck default is a pale grey | the ground never competes with the app, and the profile names it; showcase films use the dark world in WORLD.md ("bigger type and darker backgrounds") |
+| Ground colour | brand capture picks a brand tint for the ground; the deck default is a pale grey | the ground never competes with the app, and the profile or taste log names it. Brand colours are accents, never a flood across the frame |
+| Typeface | brand capture sets the film in the brand's font | the profile or taste log names the film's type; the brand's font stays on the brand's own marks |
 | Brand capture | motionmaxxing's `brand.mjs` scrapes the site | brand comes from the profile, not from a scraper |
 | Ending | motionmaxxing and onetake end mid-motion | clips and films end on a closing bento that holds and stays subtly alive (`bento.md`); no title or outro card |
 | Reading time | `look.py` human-band and length gates | at least 0.4 s per word plus 1 s for anything the viewer must read; a gate never shortens a hold |

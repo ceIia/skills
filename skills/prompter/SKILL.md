@@ -2,7 +2,7 @@
 name: prompter
 description: Turn any script into a working teleprompter on a second screen, synced to a video when there is one, and help write the script so it sounds spoken. Use when someone asks for a prompter, teleprompter or prompteur, says "set up the recording", is recording a voice-over over a video, needs a walkthrough, loom or stand-up script, talk notes or presenter notes, is rehearsing a demo or a live talk, or wants to review a script by leaving comments on it.
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # prompter
