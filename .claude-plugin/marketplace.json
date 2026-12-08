@@ -1,0 +1,65 @@
+{
+  "name": "celia-skills",
+  "owner": {
+    "name": "Célia Bourial",
+    "email": "me@celiabourial.com",
+    "url": "https://celiabourial.com"
+  },
+  "metadata": {
+    "description": "Célia's skills, plus the third-party skills clip builds on, pinned."
+  },
+  "plugins": [
+    {
+      "name": "celia-skills",
+      "displayName": "Célia's skills",
+      "description": "clip, prompter and write-like-me.",
+      "source": "./",
+      "tags": [
+        "video",
+        "demo",
+        "teleprompter",
+        "voice",
+        "writing"
+      ]
+    },
+    {
+      "name": "stageshow",
+      "description": "Faux product UI and cursor demos (benjitaylor/skills, MIT). Required by clip from 3/5 up.",
+      "source": {
+        "source": "github",
+        "repo": "benjitaylor/skills",
+        "sha": "299140fafd08df55a9c234e610c3f64af3f45531"
+      },
+      "strict": false,
+      "skills": [
+        "./stageshow"
+      ]
+    },
+    {
+      "name": "motionmaxxing",
+      "description": "Motion-graphics direction and GSAP runtime (Tejashmakwana/motionmaxxing, Apache-2.0). Used by clip only for 10/10 showcase films.",
+      "source": {
+        "source": "github",
+        "repo": "Tejashmakwana/motionmaxxing",
+        "sha": "8c8ec0f2a6f6c9a0da15cd24f7b1298ab298368c"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "onetake",
+      "description": "Short launch-style motion videos with measured moves and real motion blur (feitangyuan/onetake, PolyForm Noncommercial). Used by clip only for 10/10 showcase films.",
+      "source": {
+        "source": "github",
+        "repo": "feitangyuan/onetake",
+        "sha": "10ca725efa17697e31fd48394df0921b18509d97"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    }
+  ]
+}

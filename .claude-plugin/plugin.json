@@ -1,0 +1,27 @@
+{
+  "name": "celia-skills",
+  "displayName": "Célia's skills",
+  "version": "0.1.0",
+  "description": "clip (product videos at the right effort), prompter (script to teleprompter, video optional), write-like-me (build your own voice skill).",
+  "author": {
+    "name": "Célia Bourial",
+    "email": "me@celiabourial.com",
+    "url": "https://celiabourial.com"
+  },
+  "homepage": "https://github.com/ceIia/skills",
+  "repository": "https://github.com/ceIia/skills",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "demo",
+    "teleprompter",
+    "voice",
+    "writing"
+  ],
+  "skills": "./skills/",
+  "dependencies": [
+    "stageshow",
+    "motionmaxxing",
+    "onetake"
+  ]
+}

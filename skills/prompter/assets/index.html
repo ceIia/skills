@@ -1,0 +1,191 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Prompter</title><link rel="icon" href="data:,">
+<style>
+:root{--fs:44px}
+html,body{margin:0;height:100%;background:#0d0d10;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Inter",sans-serif;overflow:hidden}
+#wrap{position:absolute;inset:0;overflow:hidden}
+#track{position:absolute;left:0;right:0;padding:0 8vw;transition:transform .5s ease-out}
+.b{margin:0 0 7vh;opacity:.28;transition:opacity .4s}
+.b.now{opacity:1}.b.next{opacity:.55}
+.h{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#8a8aa0;margin-bottom:10px;display:flex;gap:14px;align-items:center}
+.bar{flex:1;max-width:260px;height:4px;border-radius:2px;background:#2a2a33;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#7b7bff}
+.t p{font-size:var(--fs);line-height:1.38;margin:0 0 .5em;font-weight:500}
+.t .note{font-size:calc(var(--fs)*.5);color:#9a9ab0;font-style:italic}
+#top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:20px;padding:14px 22px;font:14px -apple-system,sans-serif;color:#77778a;background:#0d0d10;border-bottom:1px solid #1d1d24;z-index:2}
+#cd{position:fixed;inset:0;display:none;place-items:center;font-size:30vh;font-weight:700;background:#0d0d10e6;z-index:3}
+#soon{color:#ffcf5c}
+#mode{color:#9a9ab0}
+.c{font-size:19px;line-height:1.4;color:#ffd77a;background:#2a2410;border-left:3px solid #ffcf5c;border-radius:8px;padding:8px 12px;margin:8px 0 14px;font-weight:400}
+.c small{display:block;color:#a89560;font-size:13px;margin-bottom:2px}
+.t p:not(.c){cursor:pointer;border-radius:8px;transition:background .15s}.t p:not(.c):hover{background:#ffffff0d}
+.ed{margin:8px 0 16px;display:flex;flex-direction:column;gap:8px}
+.ed textarea{font:20px/1.4 -apple-system,sans-serif;background:#16161c;color:#fff;border:1px solid #3a3a48;border-radius:10px;padding:12px 14px;min-height:70px;resize:vertical;outline:none}
+.ed textarea:focus{border-color:#7b7bff}
+.ed span{font:13px -apple-system,sans-serif;color:#77778a}.ed span.err{color:#ff8a7a}
+#help{position:fixed;right:22px;top:52px;background:#16161cf2;border:1px solid #2a2a33;border-radius:12px;padding:14px 18px;font:14px/1.9 -apple-system,sans-serif;color:#b0b0c0;display:none;z-index:4;max-width:420px}
+#help b{color:#fff;font-weight:600;display:inline-block;min-width:92px}
+#help .foot{margin-top:6px;color:#77778a;line-height:1.5}
+#empty{position:fixed;inset:0;display:none;place-items:center;color:#77778a;font:18px -apple-system,sans-serif;text-align:center;padding:0 10vw}
+body.mirror #wrap{transform:scaleX(-1)}
+</style></head><body>
+<div id="top"><span id="tc">0:00 / 0:00</span><span id="soon"></span><span><span id="mode"></span>&nbsp;&nbsp;<span id="quiet"></span></span></div>
+<div id="help"></div><div id="empty"></div>
+<div id="wrap"><div id="track"></div></div><div id="cd"></div>
+<script>
+// ---- strings: English default, French with ?lang=fr ----
+const Q=new URLSearchParams(location.search),LANG=(Q.get('lang')||'').slice(0,2)==='fr'?'fr':'en';
+const STR={
+ en:{title:'Prompter',quiet:'Click a line to comment · ? shortcuts',autostop:'Stop at end of block',next:n=>`Next block in ${n} s`,
+  yours:'Your comment',was:'was in',placeholder:'Your comment on this line',edHint:'Enter to save · Shift+Enter for a new line · Esc to cancel',
+  saveErr:'Not saved: is the server running?',noPlayer:'Player closed: press O',script:'Script only',deck:'Deck',speed:'speed',
+  noScript:'No script.md next to this page. Run scripts/init.sh with --script, or add script.md to this folder.',
+  noBlocks:'script.md has no blocks yet. A block starts with a line like **0:00 · Opening (10 s)** or ## Opening.',
+  help:[['Space','play / pause (3-2-1 first)'],['O','open the video player'],['r','retake this block'],['← →','previous / next block'],['1-9','go to block'],
+   ['A','stop at end of block'],['Shift+R','back to the start'],['↑ ↓','scroll'],['+ −','text size'],['[ ]','speed (script only)'],['M','mirror'],['L','reload the script'],['Click','comment on a line']],
+  foot:'Open the prompter and the player in the same browser. The script reloads every 5 s while paused.'},
+ fr:{title:'Prompteur',quiet:'Clique une phrase pour la commenter · ? raccourcis',autostop:'Arrêt en fin de bloc',next:n=>`Bloc suivant dans ${n} s`,
+  yours:'Ton commentaire',was:'était dans',placeholder:'Ton commentaire sur cette phrase',edHint:'Entrée pour enregistrer · Maj+Entrée pour aller à la ligne · Échap pour annuler',
+  saveErr:'Pas enregistré : le serveur tourne ?',noPlayer:'Lecteur fermé : appuie sur O',script:'Script seul',deck:'Présentation',speed:'vitesse',
+  noScript:'Pas de script.md à côté de cette page. Lance scripts/init.sh avec --script, ou ajoute script.md dans ce dossier.',
+  noBlocks:'script.md n\'a pas encore de bloc. Un bloc commence par une ligne comme **0:00 · Ouverture (10 s)** ou ## Ouverture.',
+  help:[['Espace','lecture / pause (3-2-1 avant)'],['O','ouvrir le lecteur'],['r','refaire ce bloc'],['← →','bloc précédent / suivant'],['1-9','aller au bloc'],
+   ['A','arrêt en fin de bloc'],['Maj+R','retour au début'],['↑ ↓','défiler'],['+ −','taille du texte'],['[ ]','vitesse (script seul)'],['M','miroir'],['L','recharger le script'],['Clic','commenter une phrase']],
+  foot:'Ouvre le prompteur et le lecteur dans le même navigateur. Le script se recharge toutes les 5 s en pause.'}}[LANG];
+document.documentElement.lang=LANG;document.title=STR.title;
+const $=id=>document.getElementById(id);
+$('quiet').textContent=STR.quiet;
+const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+$('help').innerHTML=STR.help.map(([k,v])=>`<b>${esc(k)}</b>${esc(v)}`).join('<br>')+`<div class="foot">${esc(STR.foot)}</div>`;
+
+// ---- script parser (see references/script-format.md) ----
+const WPS=2.5; // spoken words per second, used when a block has no timing
+function parseDur(note){if(!note)return null;let m=note.match(/(\d+)\s*min(?:\s*(\d+))?/);if(m)return +m[1]*60+(+m[2]||0);
+  m=note.match(/(\d+(?:[.,]\d+)?)\s*s\b/);return m?parseFloat(m[1].replace(',','.')):null}
+function parseScript(md){
+  const lines=md.replace(/\r/g,'').split('\n');
+  const unwrap=l=>{let m=l.match(/^\s*\*\*(.+?)\*\*\s*$/);if(m)return {inner:m[1].trim(),h:0};m=l.match(/^\s*(#{1,6})\s+(.+?)\s*#*\s*$/);return m?{inner:m[2].trim(),h:m[1].length}:null};
+  const timeRe=/^~?\s*(\d+):(\d\d)(?::(\d\d))?\s*[·•|–—-]\s*(.+)$/;
+  const timedHead=l=>{const u=unwrap(l);if(!u)return null;const m=u.inner.match(timeRe);if(!m)return null;
+    const start=m[3]!==undefined?(+m[1])*3600+(+m[2])*60+(+m[3]):(+m[1])*60+(+m[2]);return {start,rest:m[4]}};
+  const timed=lines.some(timedHead);
+  const blocks=[];let b=null;
+  for(const raw of lines){const line=raw.trim();
+    let head=null;
+    if(timed){const th=timedHead(raw);if(th)head=th}
+    else{const u=unwrap(raw);if(u&&u.h>=2)head={start:null,rest:u.inner}}
+    if(head){const m=head.rest.match(/^(.*?)\s*(?:\(([^()]*)\))?\s*$/);
+      b={start:head.start,title:(m[1]||head.rest).trim()||head.rest,note:m[2]||'',lines:[]};blocks.push(b);continue}
+    if(!b||!line||/^(-{3,}|\*{3,}|_{3,})$/.test(line))continue;
+    if(/^>/.test(line)){const t=line.replace(/^>\s?/,'').trim().replace(/^[«“"]\s?/,'').replace(/\s?[»”"]$/,'');if(t)b.lines.push({txt:t,note:false});continue}
+    if(/^\*\(.*\)\*$/.test(line)){b.lines.push({txt:line.slice(2,-2),note:true});continue}
+    if(/^#/.test(line))continue;
+    b.lines.push({txt:line,note:false})}
+  let clock=0;
+  blocks.forEach((b,i)=>{b.words=b.lines.filter(l=>!l.note).reduce((n,l)=>n+l.txt.split(/\s+/).filter(Boolean).length,0);
+    b.est=Math.max(4,Math.round(b.words/WPS));b.dur=parseDur(b.note);
+    if(b.start===null){b.start=clock;b.approx=true}clock=b.start+(b.dur||b.est)});
+  blocks.forEach((b,i)=>{b.end=blocks[i+1]?blocks[i+1].start:b.start+(b.dur||b.est)});
+  return {blocks,total:blocks.length?blocks[blocks.length-1].end:0,timed}}
+
+// ---- state ----
+const ch=new BroadcastChannel('prompteur');
+let state={t:0,d:0,playing:false},blocks=[],total=0,cur=-1,fs=+(localStorage.getItem('prompter.fs')||44),counting=false,nudge=0,auto=false,stopAt=null,editing=false,lastSig='',lastPlayer=0;
+let mode=['video','script','deck'].includes(Q.get('mode'))?Q.get('mode'):null;const forced=!!mode;
+const vc={t:0,playing:false,rate:1,last:performance.now()}; // built-in clock for script and deck modes
+document.documentElement.style.setProperty('--fs',fs+'px');
+const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const virtual=()=>mode!=='video';
+function send(m){if(!virtual()){ch.postMessage(m);return}
+  if(m.cmd==='play'){if(vc.t>=total-0.01)vc.t=0;vc.playing=true;vc.last=performance.now()}
+  if(m.cmd==='pause')vc.playing=false;
+  if(m.cmd==='toggle')send({cmd:vc.playing?'pause':'play'});
+  if(m.cmd==='seek')vc.t=Math.max(0,Math.min(total,m.t))}
+function tick(){const now=performance.now();
+  if(virtual()){if(vc.playing){vc.t+=(now-vc.last)/1000*vc.rate;if(vc.t>=total){vc.t=total;vc.playing=false}}
+    state={t:vc.t,d:total,playing:vc.playing};render()}
+  vc.last=now;requestAnimationFrame(tick)}
+function showMode(){const p=[];
+  if(mode==='script')p.push(STR.script+(vc.rate!==1?` · ${STR.speed} ×${vc.rate.toFixed(1)}`:''));
+  if(mode==='deck')p.push(STR.deck);
+  if(mode==='video'&&Date.now()-lastPlayer>1500)p.push(STR.noPlayer);
+  if(auto)p.push(STR.autostop);
+  $('mode').textContent=p.join(' · ')}
+setInterval(showMode,500);
+
+// ---- load script + comments ----
+const inline=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');
+function empty(msg){$('empty').textContent=msg;$('empty').style.display=msg?'grid':'none'}
+async function load(force){
+  let md='',cs='';
+  try{const r=await fetch('script.md?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;md=await r.text()}catch(e){blocks=[];$('track').innerHTML='';lastSig='';empty(STR.noScript);return}
+  try{const r=await fetch('comments.jsonl?'+Date.now(),{cache:'no-store'});if(r.ok)cs=await r.text()}catch(e){}
+  const sig=md+'\u0000'+cs;if(sig===lastSig&&!force)return;lastSig=sig;
+  const p=parseScript(md);blocks=p.blocks;total=p.total;
+  if(!blocks.length){$('track').innerHTML='';empty(STR.noBlocks);return}empty('');
+  $('track').innerHTML=blocks.map((b,i)=>`<div class="b" id="b${i}"><div class="h"><span>${b.approx?'~':''}${fmt(b.start)} · ${esc(b.title)}</span><span class="bar"><i></i></span></div><div class="t">${b.lines.map(l=>`<p class="${l.note?'note':''}" data-raw="${esc(l.txt)}">${inline(l.txt)}</p>`).join('')}</div></div>`).join('');
+  cs.split('\n').filter(Boolean).forEach(line=>{let c;try{c=JSON.parse(line)}catch(e){return}
+    if(!c||c.resolved)return;const title=c.block??c.bloc,said=c.line??c.phrase,text=c.text??c.texte;if(!text)return;
+    let i=blocks.findIndex(x=>x.title===title),moved=false;
+    if(i<0){i=Number.isInteger(c.i)?Math.min(c.i,blocks.length-1):blocks.length-1;moved=true}
+    const ps=[...$('b'+i).querySelectorAll('.t p:not(.c)')];if(!ps.length)return;
+    const at=ps.find(p=>p.dataset.raw===said)||ps[ps.length-1];
+    at.insertAdjacentHTML('afterend',`<p class="c"><small>${esc(STR.yours)}${moved&&title?` · ${esc(STR.was)} « ${esc(title)} »`:''}</small>${esc(text)}</p>`)});
+  document.querySelectorAll('.t p:not(.c)').forEach(p=>p.onclick=()=>openEd(p));
+  cur=-1;render(true)}
+function openEd(p){if(editing)return;editing=true;const i=+p.closest('.b').id.slice(1);
+  p.insertAdjacentHTML('afterend',`<div class="ed"><textarea placeholder="${esc(STR.placeholder)}"></textarea><span>${esc(STR.edHint)}</span></div>`);
+  const ed=p.nextElementSibling,ta=ed.querySelector('textarea'),hint=ed.querySelector('span');ta.focus();
+  const close=()=>{ed.remove();editing=false};
+  ta.onkeydown=async e=>{e.stopPropagation();if(e.key==='Escape')close();
+    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();const text=ta.value.trim();if(!text){close();return}
+      const b=blocks[i];
+      try{const r=await fetch('/comments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({block:b.title,i,start:fmt(b.start),line:p.dataset.raw,text})});if(!r.ok)throw 0}
+      catch(err){hint.textContent=STR.saveErr;hint.className='err';return}
+      close();load(true)}}}
+
+// ---- render ----
+function idx(t){let i=0;blocks.forEach((b,k)=>{if(t>=b.start-0.15)i=k});return i}
+function render(force){if(!blocks.length)return;
+  const t=state.t,i=idx(t);$('tc').textContent=fmt(t)+' / '+fmt(state.d||total)+(state.playing?'  ▶':'  ❚❚');
+  if(i!==cur||force){if(i!==cur)nudge=0;cur=i;document.querySelectorAll('.b').forEach((el,k)=>{el.classList.toggle('now',k===i);el.classList.toggle('next',k===i+1)})}
+  const b=blocks[i],end=blocks[i+1]?blocks[i+1].start:(state.d||b.end),len=Math.max(0.1,end-b.start),bar=document.querySelector('#b'+i+' .bar i');
+  const el=$('b'+i);if(el){const top=innerHeight*0.2,avail=innerHeight-top-60,over=Math.max(0,el.offsetHeight-avail);
+    const p=Math.min(1,Math.max(0,((t-b.start)/len-0.12)/0.76)); // long block: hold 12 %, then scroll so its end shows at 88 %
+    $('track').style.transform=`translateY(${top-el.offsetTop-over*p+nudge}px)`}
+  if(bar)bar.style.width=Math.max(0,Math.min(100,(t-b.start)/len*100))+'%';
+  if(auto&&state.playing&&stopAt!==null&&t>=stopAt-0.05){send({cmd:'pause'});send({cmd:'seek',t:stopAt-0.3});stopAt=null} // −0.3 keeps us inside this block for a retake
+  const left=end-t;$('soon').textContent=(blocks[i+1]&&left<4&&state.playing)?STR.next(Math.ceil(left)):''}
+
+// ---- controls ----
+ch.onmessage=e=>{const m=e.data||{};
+  if('slide' in m&&blocks.length){mode='deck';vc.playing=false;const n=Math.max(1,Math.min(blocks.length,Math.round(+m.slide)||1));vc.t=blocks[n-1].start;showMode();return}
+  if('t' in m){lastPlayer=Date.now();if(mode==='video'){state=m;render()}return}
+  if(m.cmd==='space')space()};
+function space(block){if(mode==='deck'||!blocks.length)return;
+  if(state.playing){send({cmd:'pause'});return}
+  if(counting)return;counting=true;const ci=block!==undefined?block:idx(state.t+0.2);stopAt=blocks[ci+1]?blocks[ci+1].start:null;
+  const cd=$('cd');let n=3;cd.style.display='grid';cd.textContent=n;
+  const it=setInterval(()=>{n--;if(n>0){cd.textContent=n}else{clearInterval(it);cd.style.display='none';counting=false;send({cmd:'play'})}},800)}
+function retake(){if(!blocks.length)return;const i=idx(state.t),b=blocks[i];send({cmd:'pause'});send({cmd:'seek',t:Math.max(0,b.start-(virtual()?0:1.5))});
+  setTimeout(()=>{state.playing=false;space(i)},250)}
+function seekBlock(d){if(!blocks.length)return;const i=Math.max(0,Math.min(blocks.length-1,idx(state.t)+d));send({cmd:'seek',t:blocks[i].start})}
+function setFs(v){fs=Math.max(24,v);localStorage.setItem('prompter.fs',fs);document.documentElement.style.setProperty('--fs',fs+'px');render(true)}
+addEventListener('keydown',e=>{if(editing||e.metaKey||e.ctrlKey||e.altKey)return;const h=$('help');
+  if(e.key==='?'){h.style.display=h.style.display==='block'?'none':'block';return}
+  if(e.key==='Escape'){h.style.display='none';return}
+  if(e.code==='Space'){e.preventDefault();space()}
+  if(!blocks.length)return;
+  if(e.key==='ArrowRight')seekBlock(1);if(e.key==='ArrowLeft')seekBlock(state.t-blocks[idx(state.t)].start>1.5?0:-1);
+  if(e.key==='r')retake();
+  if(e.key==='R'||e.key==='Home'){send({cmd:'pause'});send({cmd:'seek',t:0})}
+  if(/^[1-9]$/.test(e.key)&&blocks[+e.key-1]){send({cmd:'pause'});send({cmd:'seek',t:blocks[+e.key-1].start})}
+  if((e.key==='a'||e.key==='A')&&mode!=='deck'){auto=!auto;showMode()}
+  if(e.key==='+'||e.key==='=')setFs(fs+4);if(e.key==='-'||e.key==='_')setFs(fs-4);
+  if(e.key==='ArrowDown'){e.preventDefault();nudge-=90;render(true)}if(e.key==='ArrowUp'){e.preventDefault();nudge+=90;render(true)}
+  if(e.key==='m'||e.key==='M')document.body.classList.toggle('mirror');
+  if(e.key==='o'||e.key==='O')window.open('player.html'+(LANG==='fr'?'?lang=fr':''),'lecteur','width=1280,height=720');
+  if(e.key==='l'||e.key==='L')load(true);
+  if(mode==='script'&&(e.key==='['||e.key===']')){vc.rate=Math.max(0.5,Math.min(2,Math.round((vc.rate+(e.key===']'?0.1:-0.1))*10)/10));showMode()}});
+addEventListener('resize',()=>render(true));
+(async()=>{if(!forced){try{const r=await fetch('video.mp4',{method:'HEAD',cache:'no-store'});mode=r.ok?'video':'script'}catch(e){mode='script'}}
+  showMode();await load(true);tick();setInterval(()=>{if(!state.playing&&!editing)load()},5000)})();
+</script></body></html>

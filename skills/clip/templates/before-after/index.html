@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Before and after</title>
+<style>
+/* A review desk: sticky case switcher, then per case the story, both recordings side by side, then still pairs. */
+:root {
+  --bg: #f6f6f9; --panel: #fff; --ink: #17182b; --muted: #5d6078; --line: #e2e3ec;
+  --accent: #4b4ef0; --accent-soft: #ebebfe;
+  --before: #b4433a; --before-soft: #fbeceb; --after: #1f7a4d; --after-soft: #e6f4ec;
+  --shade: rgba(23, 24, 43, .82);
+  --f-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111220; --panel: #1a1b2e; --ink: #ecedf7; --muted: #a2a5c0; --line: #2d2f48;
+    --accent: #8f92ff; --accent-soft: #25264a; --before: #f08a80; --before-soft: #3a2024;
+    --after: #6fd3a0; --after-soft: #18352a; --shade: rgba(5, 5, 12, .88); color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-body); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+header.top { padding-block: 28px 18px; display: flex; flex-direction: column; gap: 8px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; letter-spacing: -.01em; }
+h1 { font-size: 30px; } h2 { font-size: 23px; } h3 { font-size: 15px; font-weight: 600; }
+.lede { color: var(--muted); max-width: 68ch; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 13px; color: var(--muted); }
+.meta a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.meta a:hover { text-decoration: underline; }
+.pill { display: inline-flex; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.pill.ok { background: var(--after-soft); color: var(--after); }
+.pill.ko { background: var(--before-soft); color: var(--before); }
+nav.cases { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line); }
+nav.cases .wrap { display: flex; gap: 4px; overflow-x: auto; padding-block: 8px; }
+nav.cases a { flex: none; padding: 7px 12px; border-radius: 8px; color: var(--muted); text-decoration: none; font-weight: 500; font-size: 14px; white-space: nowrap; }
+nav.cases a:hover { color: var(--ink); background: var(--bg); }
+nav.cases a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
+nav.cases .n { font-family: var(--f-mono); font-size: 12px; margin-right: 6px; }
+main { padding-block: 24px 64px; }
+section.view { display: flex; flex-direction: column; gap: 22px; }
+.story { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.story > div, .notes > div { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.k { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+.story p { margin: 0; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.side .lab { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.side.before .lab { color: var(--before); } .side.after .lab { color: var(--after); }
+.side .lab::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+video { width: 100%; aspect-ratio: 16 / 10; background: #000; border-radius: 10px; display: block; }
+.player-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: 600 13px var(--f-body); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+button:hover { border-color: var(--accent); color: var(--accent); }
+button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chap { font-size: 13px; color: var(--muted); margin: 0; padding-left: 18px; }
+.chap li { margin: 2px 0; }
+.chap button { padding: 0 6px; font-family: var(--f-mono); font-size: 12px; border: none; background: none; color: var(--accent); }
+.block-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 18px; }
+.block-title p { margin: 0; color: var(--muted); font-size: 13px; }
+.shot { display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); cursor: zoom-in; }
+.shot img { display: block; width: 100%; height: auto; }
+.empty { border: 1px dashed var(--line); border-radius: 10px; padding: 18px; color: var(--muted); font-size: 13px; }
+.list { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 4px 16px; }
+.list .row { display: grid; grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.list .row:last-child { border-bottom: none; }
+.list .head { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.list .n { font-family: var(--f-mono); color: var(--muted); }
+.list a { color: var(--ink); font-weight: 600; text-decoration: none; }
+.list a:hover { color: var(--accent); }
+.notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.notes ul { margin: 6px 0 0; padding-left: 18px; } .notes li { margin: 4px 0; }
+dialog { border: none; padding: 0; background: transparent; max-width: 96vw; max-height: 94vh; }
+dialog::backdrop { background: var(--shade); }
+dialog img { display: block; max-width: 96vw; max-height: 88vh; border-radius: 8px; background: var(--panel); }
+dialog .cap { color: #fff; font-size: 13px; margin-top: 8px; display: flex; justify-content: space-between; gap: 12px; }
+dialog .cap button { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
+@media (max-width: 820px) {
+  .story, .notes, .pair { grid-template-columns: minmax(0, 1fr); }
+  .list .row { grid-template-columns: 24px minmax(0, 1fr); }
+  .list .row > :nth-child(n+3) { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="wrap top" id="top"></header>
+<nav class="cases" aria-label="Cases"><div class="wrap" id="nav"></div></nav>
+<main class="wrap" id="main"></main>
+<dialog id="zoom" aria-label="Enlarged screen">
+  <div id="zoom-pic"></div>
+  <div class="cap"><span id="zoom-cap"></span><button type="button" id="zoom-close">Close</button></div>
+</dialog>
+<script src="cases.js"></script>
+<script>
+const P = window.PAGE || {}, CASES = window.CASES || [], VIEWS = window.VIEWS || {};
+const NO_BEFORE = new Set(window.NO_BEFORE || []), CHAPTERS = window.CHAPTERS || {}, NOTES = window.NOTES || [];
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const $ = (id) => document.getElementById(id);
+const nav = $("nav"), main = $("main"), zoom = $("zoom");
+
+document.title = P.title || document.title;
+$("top").innerHTML = `
+  <h1>${esc(P.title)}</h1>
+  <p class="lede">${esc(P.lede)}</p>
+  <div class="meta">
+    ${(P.links || []).map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.text)}</a>`).join("")}
+    ${P.status ? `<span class="pill ${P.status.ok ? "ok" : "ko"}">${esc(P.status.text)}</span>` : ""}
+    ${P.note ? `<span>${esc(P.note)}</span>` : ""}
+  </div>`;
+
+function navLink(id, html) {
+  const a = document.createElement("a");
+  a.href = "#" + id; a.innerHTML = html; a.dataset.view = id; nav.append(a);
+}
+navLink("overview", "Overview");
+for (const c of CASES) navLink(c.id, `<span class="n">${c.n}</span>${esc(c.short)}`);
+
+function still(side, prefix, view) {
+  const src = `img/${side}/${prefix}-${view}.jpg`;
+  const label = `${side === "before" ? "Before" : "After"} · ${VIEWS[view] || view}`;
+  return `<button type="button" class="shot" data-src="${src}" data-cap="${esc(label)}"><img src="${src}" alt="${esc(label)}" loading="lazy"></button>`;
+}
+
+function chapters(side, n) {
+  const list = CHAPTERS[`${side}/${n}`];
+  if (!list || !list.length) return "";
+  const t2 = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+  return `<ol class="chap">${list.map(([t, txt]) => `<li><button type="button" data-seek="${side}-${n}" data-t="${t}">${t2(t)}</button> ${esc(txt)}</li>`).join("")}</ol>`;
+}
+
+function player(side, n, label) {
+  return `<div class="side ${side}"><span class="lab">${esc(label)}</span>
+    <video id="${side}-${n}" controls muted playsinline preload="metadata" poster="videos/${side}/${n}.jpg" src="videos/${side}/${n}.mp4"></video>
+    ${chapters(side, n)}</div>`;
+}
+
+function caseView(c) {
+  const stills = (c.views || []).map((v) => `
+    <div class="block-title"><h3>${esc(VIEWS[v] || v)}</h3></div>
+    <div class="pair">
+      <div class="side before"><span class="lab">Before</span>${NO_BEFORE.has(v) ? `<div class="empty">This screen does not exist before the change.</div>` : still("before", c.prefix, v)}</div>
+      <div class="side after"><span class="lab">After</span>${still("after", c.prefix, v)}</div>
+    </div>`).join("");
+  return `
+  <section class="view" aria-labelledby="t-${c.id}">
+    <h2 id="t-${c.id}">${c.n}. ${esc(c.title)}</h2>
+    <div class="story">
+      <div><div class="k">What was seen</div><p>${esc(c.seen)}</p></div>
+      <div><div class="k">Why</div><p>${esc(c.why)}</p></div>
+      <div><div class="k">What the change does</div><p>${esc(c.change)}</p></div>
+    </div>
+    <div class="block-title"><h3>Recordings</h3></div>
+    <div class="player-bar">
+      <button type="button" data-both="${c.n}">Play both</button>
+      <button type="button" data-pause="${c.n}">Pause both</button>
+      <button type="button" data-rate="${c.n}" aria-pressed="false">Speed 1.5×</button>
+    </div>
+    <div class="pair">${player("before", c.n, P.beforeLabel || "Before")}${player("after", c.n, P.afterLabel || "After")}</div>
+    ${stills}
+  </section>`;
+}
+
+function overview() {
+  const rows = CASES.map((c) => `
+    <div class="row"><span class="n">${c.n}</span><a href="#${c.id}">${esc(c.title)}</a><span>${esc(c.seen)}</span><span>${esc(c.change)}</span></div>`).join("");
+  const notes = NOTES.length ? `<div class="notes">${NOTES.map((b) => `<div><h3>${esc(b.title)}</h3><ul>${b.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div>`).join("")}</div>` : "";
+  return `
+  <section class="view" aria-labelledby="t-overview">
+    <h2 id="t-overview">Overview</h2>
+    <div class="list">
+      <div class="row head"><span>#</span><span>Case</span><span>Before</span><span>After</span></div>
+      ${rows}
+    </div>
+    ${notes}
+  </section>`;
+}
+
+function render() {
+  const id = location.hash.slice(1) || "overview";
+  const c = CASES.find((x) => x.id === id);
+  main.innerHTML = c ? caseView(c) : overview();
+  for (const a of nav.querySelectorAll("a")) {
+    if (a.dataset.view === (c ? c.id : "overview")) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  }
+  window.scrollTo(0, 0);
+}
+
+main.addEventListener("click", (e) => {
+  const t = e.target.closest("button");
+  if (!t) return;
+  const both = (n) => [$("before-" + n), $("after-" + n)].filter(Boolean);
+  if (t.dataset.both) for (const v of both(t.dataset.both)) { v.currentTime = 0; v.play().catch(() => {}); }
+  else if (t.dataset.pause) for (const v of both(t.dataset.pause)) v.pause();
+  else if (t.dataset.rate) {
+    const on = t.getAttribute("aria-pressed") !== "true";
+    t.setAttribute("aria-pressed", String(on));
+    for (const v of both(t.dataset.rate)) v.playbackRate = on ? 1.5 : 1;
+  } else if (t.dataset.seek) {
+    const v = $(t.dataset.seek); v.currentTime = Number(t.dataset.t); v.play().catch(() => {});
+  } else if (t.classList.contains("shot")) {
+    $("zoom-pic").innerHTML = `<img src="${esc(t.dataset.src)}" alt="${esc(t.dataset.cap)}">`; $("zoom-cap").textContent = t.dataset.cap;
+    zoom.showModal();
+  }
+});
+$("zoom-close").addEventListener("click", () => zoom.close());
+zoom.addEventListener("click", (e) => { if (e.target === zoom) zoom.close(); });
+window.addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>

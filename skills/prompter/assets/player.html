@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Player</title><link rel="icon" href="data:,">
+<style>html,body{margin:0;height:100%;background:#000;cursor:none;overflow:hidden}video{width:100%;height:100%;object-fit:contain;display:block}
+#hint{position:fixed;inset:0;display:grid;place-items:center;color:#888;font:18px -apple-system,BlinkMacSystemFont,sans-serif;cursor:default;text-align:center;padding:0 10vw}</style></head>
+<body><video id="v" src="video.mp4" muted playsinline preload="auto"></video><div id="hint"></div>
+<script>
+// Video window. Broadcasts {t,d,playing} every frame on BroadcastChannel 'prompteur';
+// obeys {cmd:'play'|'pause'|'toggle'|'seek',t}. Space here is forwarded to the prompter.
+const Q=new URLSearchParams(location.search),FR=(Q.get('lang')||'').slice(0,2)==='fr';
+const S=FR?{title:'Lecteur',hint:'Clique ici, puis F pour le plein écran. Espace = lecture / pause.',missing:'Pas de video.mp4 dans ce dossier. Le prompteur marche aussi sans vidéo.'}
+          :{title:'Player',hint:'Click here, then press F for full screen. Space = play / pause.',missing:'No video.mp4 in this folder. The prompter also works without a video.'};
+document.title=S.title;document.documentElement.lang=FR?'fr':'en';
+const v=document.getElementById('v'),ch=new BroadcastChannel('prompteur'),hint=document.getElementById('hint');
+hint.textContent=S.hint;
+const hide=()=>{hint.style.display='none'};hint.onclick=hide;addEventListener('keydown',hide);v.addEventListener('play',hide);
+v.addEventListener('error',()=>{hint.textContent=S.missing;hint.style.display='grid'});
+const send=()=>ch.postMessage({t:v.currentTime,d:v.duration||0,playing:!v.paused});
+(function loop(){send();requestAnimationFrame(loop)})();
+setInterval(send,500); // keeps the prompter in sync when this window is in the background
+function toggle(){v.paused?v.play():v.pause()}
+ch.onmessage=e=>{const m=e.data||{};if(m.cmd==='play')v.play();if(m.cmd==='pause')v.pause();if(m.cmd==='toggle')toggle();if(m.cmd==='seek'){v.currentTime=Math.max(0,m.t)}};
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.code==='Space'){e.preventDefault();ch.postMessage({cmd:'space'})}
+  if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}});
+v.addEventListener('ended',send);
+</script></body></html>
